@@ -188,17 +188,24 @@ function buildDocData(a, calc, s) {
     newCodes.map(c => [`${HOLDINGS[c].name} (${c})`, ...pf(c)]));
   const sells = calc.rows.filter(r => r.act === 'Sell' || r.act === 'Sell all'), sellAll = calc.rows.filter(r => r.act === 'Sell all'), buys = calc.rows.filter(r => r.act === 'Buy');
   const bankDown = calc.bankN < calc.bankC - 0.005;
+  const retirementPhase = /pension/i.test(a.accountType || '') && !/ttr|transition|taxed/i.test(a.accountType || '');
+  const contact = `If you would like to discuss this advice, or have any questions about the investment switches, please contact our Client Services team on (03) 7036 0690 or at clientservices@wealth23dgs.com.au to book a time with your adviser, ${a.adviser}.`;
+  const taxText = retirementPhase
+    ? 'Selling investments to rebalance your portfolio may realise capital gains or losses. Investment earnings and capital gains in a retirement phase pension are generally tax-free, so we do not expect this rebalance to create tax for you. If you would like more detail, please speak with us or your accountant before you sign.'
+    : 'Selling investments to rebalance your portfolio may realise capital gains or losses inside your super account. Any tax on those gains is paid by the fund at up to 15%, or an effective 10% on investments held for more than 12 months, and is deducted from your account. It is not included in your personal tax return. We have not estimated the tax for your account, because it depends on the price each investment was bought at. If you would like more detail, please speak with us or your accountant before you sign.';
   const exec = [
     ['Our advice', `Stay in the Wealth 23 ${modelLabel(model)} model portfolio, which matches your ${prof} risk profile, and rebalance your ${v.PLATFORM} account to the model’s updated weights.`],
     ['The rebalance', `${calc.trades} trades: ${sells.length} sell${sells.length === 1 ? '' : 's'}${sellAll.length ? ' (' + sellAll.length + ' sold in full)' : ''} and ${buys.length} buy${buys.length === 1 ? '' : 's'}. The details are in section 6.`],
     ['Less risk and exposure', `Your risk profile does not change. The rebalance reduces ${bankDown ? 'your exposure to Australian banks (from ' + pct(calc.bankC) + ' to ' + pct(calc.bankN) + ') and ' : ''}the concentration in US technology and overlapping share investments${prof !== 'High Growth' ? ', and moves from high-yield and subordinated debt towards government bonds, corporate bonds and enhanced cash' : ''}.`],
     ['Why we are doing it', 'The Wealth 23 Investment Committee reviewed the models on 4 November 2026. It concluded that the next three to six months call for a safer approach that protects recent gains.'],
     ['What it costs', `Estimated buying and selling costs of ${money(calc.total)} (${pct(calc.bal ? calc.total / calc.bal : 0, 2)} of your balance). These are costs of investing, paid from your super, and are not our fee. There is no new advice fee, and your ongoing advice fee does not change.`],
-    ['What to do next', 'If you would like more information, please contact us. Otherwise, sign the Authority to Proceed in section 11 and return it to us.'],
+    ['Tax', retirementPhase ? 'Selling may realise capital gains, but gains in a retirement phase pension are generally tax-free. See section 7.' : 'Selling may realise capital gains. Any tax is paid by the fund from your account, not through your personal tax return. See section 7.'],
+    ['Questions', contact],
+    ['What to do next', 'If you are comfortable with this advice, sign the Authority to Proceed in section 11 and return it to us.'],
   ];
   const smallHolds = calc.rows.filter(r => r.act === 'Hold').map(r => r.name);
   return {
-    v, rows, exec, totals: [money(calc.bal), money(calc.bal)], pds,
+    v, rows, exec, tax_text: taxText, contact_text: contact, totals: [money(calc.bal), money(calc.bal)], pds,
     cover_note: s.draft ? 'DRAFT for review – not approved for issue to the client. The italic notes under each section are for compliance and will be removed from client copies.' : '',
     hideNotes: !s.showNotes,
     threshold_note: `Trades under ${money(s.minTrade)} are not made${smallHolds.length ? ' (' + smallHolds.length + ' holding' + (smallHolds.length > 1 ? 's' : '') + ' stay' + (smallHolds.length > 1 ? '' : 's') + ' as they are)' : ''}, so cash and any holdings left as they are differ slightly from the model weights.`,

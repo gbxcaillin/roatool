@@ -177,6 +177,9 @@ const s7 = [
   B('**No new advice fee** is charged for this ROA. {{CONFIRM_NO_UPFRONT_FEE}}'),
   B('Your **ongoing advice fee does not change**. It continues under your existing ongoing service agreement, at {{ONGOING_FEE_PCT}} of your account balance a year ({{ONGOING_FEE_ESTIMATE}} a year on your current balance). It is paid from your super account in the same way as it is now.'),
   note('Compliance to confirm: no upfront/implementation fee for the ROA batch, and that the existing ongoing fee consent is current for each client.'),
+  H2('Tax'),
+  P(DATA ? DATA.tax_text : '{{TAX_TEXT}}'),
+  note('Tax wording drafted 11 Nov 2026 following dealer services guidance; compliance to approve rates and wording.'),
 ];
 
 const s8 = [
@@ -213,7 +216,7 @@ const s10 = [
 
 const s11 = [
   H1('11. What happens next'),
-  B('If you have any questions or concerns, please talk to us before you accept this advice.'),
+  B(DATA ? DATA.contact_text : 'If you would like to discuss this advice, or have any questions about the investment switches, please contact our Client Services team on (03) 7036 0690 or at clientservices@wealth23dgs.com.au to book a time with your adviser, {{ADVISER_NAME}}.'),
   B('If you are comfortable with it and want us to go ahead, sign the Authority to Proceed below and return it to us. Or tell us in writing or by email that you accept.'),
   B('We will then make the changes to your account, and send you confirmation once they are done.'),
   B('If you do not want to go ahead, you do not need to do anything. Your account stays as it is.'),
