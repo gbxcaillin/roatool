@@ -71,11 +71,12 @@ function loadWorkbook(buf) {
     const dobTxt = String(g('DOB to use (text)') || '') || fmtDate(r['DOB to use']);
     const model0 = String(g('Current model (from holdings)'));
     const rb = reb[String(r['Account number']).trim()] || {};
-    let target = (rb.ov || rb.rec || '').replace(/^W23\s+/, '').trim();
-    if (!rs) target = model0 === 'Balanced' ? 'Balanced – under 60' : model0;
+    let target = W.normaliseModel(rb.ov || rb.rec || '');
+    if (!rs) target = W.normaliseModel(model0);
+    const platform = W.platformOf(String(g('Product')) + ' ' + String(g('Platform')) + ' ' + String(g('Account type')));
     const excl = rb.excl || (/^Excluded/i.test(target) ? 'Excluded' : '');
     return {
-      account: String(r['Account number']).trim(), platformName: String(g('Platform account name')), accountType: String(g('Account type')), adviser: String(g('Adviser')),
+      platform, account: String(r['Account number']).trim(), platformName: String(g('Platform account name')), accountType: String(g('Account type')), adviser: String(g('Adviser')),
       wbBalance: num(g('Account balance ($)')), model: !excl && W.MODELS[target] ? target : '', model0, currentProfile: model0, excl, rbNote: rb.note || '', target, first, last, fullName: full, firstName: first || String(g('Platform account name')).split(' ')[0],
       dob: dobTxt, dobCheck: String(g('DOB check vs fact find')), soaDate: String(g('SOA date (text)')), soaProfile: String(g('SOA risk profile')), soaNote: String(g('SOA note')),
       include: !excl && !!W.MODELS[target],
@@ -86,9 +87,8 @@ function loadWorkbook(buf) {
 // ---------- settings ----------
 function settings() {
   const v = id => $('#' + id).value, d = new Date(v('roaDate') + 'T12:00:00');
-  const ar = {}; document.querySelectorAll('.ar').forEach(i => { ar[i.dataset.adv] = i.value.trim(); });
-  return { minTrade: num(v('minTrade')), brokeragePct: num(v('brPct')), brokerageMin: num(v('brMin')), ongoingPct: num(v('ongPct')), ongoingCap: num(v('ongCap')),
-    roaDateText: W.longDate(d), balanceDateText: S.reportDate ? W.longDate(S.reportDate) : '{{BALANCE_DATE}}', ar, showNotes: $('#notes').checked, draft: $('#draft').checked };
+  return { adviser: v('advName').trim(), adviserAR: v('advAR').trim(), minTrade: num(v('minTrade')), brokeragePct: num(v('brPct')), brokerageMin: num(v('brMin')), dashBrokeragePct: num(v('dbrPct')), dashBrokerageMin: num(v('dbrMin')), ongoingPct: num(v('ongPct')), ongoingCap: num(v('ongCap')),
+    roaDateText: W.longDate(d), balanceDateText: S.reportDate ? W.longDate(S.reportDate) : '{{BALANCE_DATE}}', showNotes: $('#notes').checked, draft: $('#draft').checked };
 }
 
 // ---------- analysis ----------
@@ -106,7 +106,8 @@ function analyse() {
     if (c.excl) c.exclReason = c.excl;
     if (!h) c.blockers.push('Not in holdings CSV');
     if (c.model && h) {
-      c.calc = W.computeAccount(h.cur, c.model, s);
+      c.calc = W.computeAccount(h.cur, c.model, s, c.platform);
+      if (c.platform === 'DASH' && h.cur.OPS1827AU) c.flags.push('Holds Tacking Point on DASH – check');
       if (c.wbBalance && Math.abs(c.calc.bal - c.wbBalance) / c.wbBalance > 0.02) c.flags.push('Balance differs from client workbook (' + W.money(c.wbBalance) + ')');
       if (c.calc.unknown.length) c.flags.push('Unrecognised holding: ' + c.calc.unknown.join(', '));
       if (c.calc.cashNeg) c.flags.push('Cash would go negative');
@@ -117,7 +118,7 @@ function analyse() {
     if (c.soaNote) c.flags.push('SOA: ' + c.soaNote);
     if (c.rbNote) c.flags.push('Adviser note: ' + c.rbNote);
     if (!c.dob) c.flags.push('DOB missing'); else if (/MISMATCH|Not in/i.test(c.dobCheck)) c.flags.push('DOB unconfirmed');
-    if (!s.ar[c.adviser]) c.flags.push('No AR number for ' + c.adviser);
+    if (!s.adviser || !s.adviserAR) c.flags.push('Issuing adviser or AR number missing in settings');
     if (nameCount[(c.first + ' ' + c.last).toLowerCase()] > 1) c.dup = true;
   });
 }
@@ -127,12 +128,12 @@ function render() {
   analyse();
   const tb = $('#rows'); tb.innerHTML = '';
   const q = S.filter.toLowerCase();
-  const list = S.clients.filter(c => !q || (c.fullName + ' ' + c.account + ' ' + c.adviser + ' ' + c.model).toLowerCase().includes(q));
+  const list = S.clients.filter(c => !q || (c.fullName + ' ' + c.account + ' ' + c.platform + ' ' + c.model).toLowerCase().includes(q));
   list.forEach(c => {
     const tr = el('tr', { class: c.blockers.length ? 'blocked' : '' },
       el('td', {}, el('input', { type: 'checkbox', ...(c.include && !c.blockers.length ? { checked: '' } : {}), ...(c.blockers.length ? { disabled: '' } : {}), onchange: e => { c.include = e.target.checked; count(); } })),
       el('td', {}, el('b', {}, c.fullName), el('div', { class: 'sub' }, c.account + (c.platformName && c.platformName !== c.fullName ? ' · ' + c.platformName : ''))),
-      el('td', {}, c.adviser.split(' ')[0]),
+      el('td', {}, c.platform === 'DASH' ? 'DASH' : 'BT'),
       el('td', { class: 'r' }, c.calc ? W.money(c.calc.bal) : '–'),
       el('td', {}, c.blockers.length ? el('span', { class: 'tag bad' }, c.blockers[0]) : el('select', { onchange: e => { c.model = e.target.value; render(); } }, Object.keys(W.MODELS).map(m => el('option', { value: m, ...(m === c.model ? { selected: '' } : {}) }, m)))),
       el('td', { class: 'r' }, c.calc ? c.calc.trades : '–'),
@@ -174,19 +175,19 @@ function fileName(c, used) {
 async function generate() {
   const s = settings(); analyse();
   const sel = S.clients.filter(c => c.include && !c.blockers.length);
-  const zip = new JSZip(), used = new Set(), sum = [['File', 'Client', 'Account', 'Adviser', 'Model', 'Balance', 'Trades', 'Brokerage', 'Spread', 'Total costs', 'SOA date', 'Flags']];
+  const zip = new JSZip(), used = new Set(), sum = [['File', 'Client', 'Account', 'Platform', 'Adviser', 'Model', 'Balance', 'Trades', 'Brokerage', 'Spread', 'Total costs', 'SOA date', 'Flags']];
   const bar = $('#bar'), st = $('#status'); $('#go').disabled = true; bar.hidden = false;
   const logo = Uint8Array.from(atob(window.LOGO_B64), ch => ch.charCodeAt(0));
   let i = 0, errors = 0;
   for (const c of sel) {
     try {
-      const calc = W.computeAccount(S.holdings[c.account].cur, c.model, s);
-      const data = W.buildDocData({ model: c.model, fullName: c.fullName, firstName: c.firstName, currentProfile: c.currentProfile, accountType: c.accountType, account: c.account, adviser: c.adviser, ar: s.ar[c.adviser], soaDate: c.soaDate, dob: c.dob }, calc, s);
+      const calc = W.computeAccount(S.holdings[c.account].cur, c.model, s, c.platform);
+      const data = W.buildDocData({ model: c.model, fullName: c.fullName, firstName: c.firstName, currentProfile: c.currentProfile, accountType: c.accountType, account: c.account, adviser: s.adviser, ar: s.adviserAR, soaDate: c.soaDate, dob: c.dob }, calc, s);
       const doc = window.buildDoc(data, logo, window.docx);
       const blob = await window.docx.Packer.toBlob(doc);
       const fn = fileName(c, used); zip.file(fn, blob);
-      sum.push([fn, c.fullName, c.account, c.adviser, c.model, calc.bal.toFixed(2), calc.trades, calc.brokerage.toFixed(2), calc.spread.toFixed(2), calc.total.toFixed(2), c.soaDate, c.flags.join('; ')]);
-    } catch (e) { errors++; sum.push(['ERROR', c.fullName, c.account, c.adviser, c.model, '', '', '', '', '', '', String(e.message || e)]); }
+      sum.push([fn, c.fullName, c.account, c.platform, s.adviser, c.model, calc.bal.toFixed(2), calc.trades, calc.brokerage.toFixed(2), calc.spread.toFixed(2), calc.total.toFixed(2), c.soaDate, c.flags.join('; ')]);
+    } catch (e) { errors++; sum.push(['ERROR', c.fullName, c.account, c.platform, s.adviser, c.model, '', '', '', '', '', '', String(e.message || e)]); }
     i++; bar.firstElementChild.style.width = (100 * i / sel.length) + '%'; st.textContent = `Building ${i} of ${sel.length}…`;
     if (i % 5 === 0) await new Promise(r => setTimeout(r, 0));
   }
@@ -200,8 +201,8 @@ async function generate() {
 
 function init() {
   const today = new Date(); $('#roaDate').value = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
-  const D = W.DEFAULTS; $('#minTrade').value = D.minTrade; $('#brPct').value = D.brokeragePct; $('#brMin').value = D.brokerageMin; $('#ongPct').value = D.ongoingPct; $('#ongCap').value = D.ongoingCap;
-  const arBox = $('#arBox'); Object.entries(D.ar).forEach(([adv, no]) => arBox.append(el('label', {}, adv + ' AR no.', el('input', { class: 'ar', 'data-adv': adv, value: no, onchange: maybeRender }))));
+  const D = W.DEFAULTS; $('#minTrade').value = D.minTrade; $('#brPct').value = D.brokeragePct; $('#brMin').value = D.brokerageMin; $('#dbrPct').value = D.dashBrokeragePct; $('#dbrMin').value = D.dashBrokerageMin; $('#ongPct').value = D.ongoingPct; $('#ongCap').value = D.ongoingCap;
+  $('#advName').value = D.adviser; $('#advAR').value = D.adviserAR;
   $('#hfile').addEventListener('change', e => onHoldings([...e.target.files]));
   $('#cfile').addEventListener('change', e => e.target.files[0] && onWorkbook(e.target.files[0]));
   ['dragover', 'drop'].forEach(ev => document.querySelectorAll('.drop').forEach(z => z.addEventListener(ev, e => {

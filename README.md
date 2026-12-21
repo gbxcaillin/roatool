@@ -10,17 +10,18 @@ Drop in one workbook, get one Word Record of Advice (ROA) per client in a zip. I
 3. Review the flags, untick anyone to leave out, then **Create ROAs**. A zip (one `First Last ROA.docx` per client plus `_Batch summary.csv`) goes to Downloads. Upload to Drive and open with Google Docs.
 
 ## What each ROA contains
-Details and account, risk profile, advice, reasons for the change, alternatives considered, before/after portfolio table, transaction costs (brokerage and Tacking Point spread), no new advice fees, risks, PDS list, client authority to proceed, and appendices (model weights, profile descriptions). No tax content. Client sign-off only.
+Details and account, risk profile, advice, reasons for the change (End of Year Rebalance, IC 18 December 2026), alternatives considered, before/after portfolio table, transaction costs (brokerage and Tacking Point spread), no new advice fees, tax by account type, risks, PDS list and client authority to proceed. Client sign-off only. Every ROA is issued by the adviser set on the page (default Andrea Shershoff, AR 001248320).
 
 ## Rules built in
-- Model comes from the **Rebalance list** tab (adviser override wins). Balanced is split under 60 / 60 and over.
-- Trades under $500 are not made; ETF brokerage 0.11% (minimum $12.50, BT Panorama Super PDS 1 July 2026); 0.25% spread on Tacking Point purchases; no spread or fee on other managed funds.
+- Model comes from the **Rebalance list** tab (adviser override wins). One Balanced model (older "Balanced – under 60 / 60 and over" labels map to it).
+- Platform comes from the **Product** column: anything containing "DASH" uses the DASH models (AYLD 10% in place of Tacking Point until it is on the DASH menu); everything else uses BT Panorama.
+- Trades under $500 are not made; BT ETF brokerage 0.11% (minimum $12.50, BT Panorama Super PDS); 0.25% spread on Tacking Point purchases; no spread or fee on other managed funds. DASH brokerage is a separate setting (defaults to the BT rate until confirmed from the DASH PDS).
 - Ongoing fee is unchanged (1.65% incl. GST, capped at $9,000).
 - Excluded accounts and clients with two BT accounts (super + TTR) are left out for a manual ROA.
-- Flags: draft or doubtful SOA, SOA profile differs from model, DOB not confirmed, negative cash, balance mismatch, missing AR number.
+- Flags: draft or doubtful SOA, SOA profile differs from model, DOB not confirmed, negative cash, balance mismatch, missing adviser or AR number, Tacking Point held on a DASH account.
 
 ## Layout
-- `src/calc.js` holdings data, model weights, trade and cost logic. **Edit here when the IC changes the models.**
+- `src/calc.js` holdings data, model weights (`BT_MODELS`; DASH is derived from them), trade and cost logic. **Edit here when the IC changes the models.**
 - `src/core.js` the Word document layout and wording.
 - `src/app.js` the page logic (reading the workbook, flags, zip).
 - `src/index.src.html` page shell. `assets/logo.jpg` logo.
@@ -31,4 +32,4 @@ Details and account, risk profile, advice, reasons for the change, alternatives 
 Never commit client data. `.gitignore` excludes spreadsheets, CSVs, zips and Word files.
 
 ## Still to do
-DASH version (AYLD instead of Tacking Point, separate model sheet), PDS dates and links, joint-holder signature blocks, compliance review of wording (notes and DRAFT marker are on by default).
+DASH platform PDS date, link and brokerage rate; PDS dates and links for the remaining holdings; joint-holder signature blocks; compliance review of wording (notes and DRAFT marker are on by default).
