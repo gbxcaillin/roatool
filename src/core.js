@@ -116,12 +116,12 @@ const s4 = [
   H1('4. Our advice'),
   P('We recommend that your {{PLATFORM}} account stays invested in the Wealth 23 {{MODEL_NAME}} model portfolio, and that it is rebalanced to the updated weights set out in section 6.'),
   H2('Why we are making this change'),
-  P('The Wealth 23 Investment Committee reviewed the model portfolios on 4 November 2026. It concluded that the models have had their growth, and that the next three to six months call for a safer approach that protects those gains. The main changes are:'),
+  P('This is the Wealth 23 end of year rebalance. After a strong period for the models, the Investment Committee reviewed them in December 2026 and decided to take some profit from the strongest performers, spread your money more widely and reduce the risk in each model. Your portfolio is still mostly invested in growth assets, so its value will still rise and fall with markets. The main changes are:'),
   ...(DATA ? DATA.s4_bullets.map(t => B(t)) : [B('(model-specific list of changes)')]),
   P('{{MODEL_SPECIFIC_REASONS}}'),
   H2('How this meets your needs'),
   P('Your objectives and risk profile have not changed. The change keeps your investments in line with your {{RISK_PROFILE}} profile, which we believe is in your best interests. We believe it improves how well your portfolio is positioned for current market conditions without taking more risk than you have told us you are comfortable with.'),
-  note('Rationale taken from the IC paper (30 Sep 2026) and the 4 Nov 2026 model decisions. Compliance to confirm client-facing wording; the IC paper is for adviser use only and is not attached.'),
+  note('Rationale taken from the Investment Committee paper “Wealth 23 Model Portfolios: End of Year Rebalance” (18 December 2026). Compliance to confirm client-facing wording; the IC paper is for adviser use only and is not attached.'),
 ];
 
 const s5 = [
@@ -198,7 +198,8 @@ const s8 = [
 const s9 = [
   H1('9. Fees, commissions and conflicts of interest'),
   P('Section 961B of the Corporations Act 2001 (Cth) requires that our advice is in your best interests. We have made it after looking at your relevant personal circumstances, and we will take all reasonable steps, including ceasing to provide further services, to avoid any conflict of interest as soon as we become aware of one.'),
-  P('Our fees are described under “Our advice fees” in section 7. The buying, selling and investment costs in section 7 are costs of investing and are not paid to us. Wealth 23 Dealer Group Services receives the fees as licensee and keeps 10%, and the rest is paid to {{ADVISER_NAME}}. We receive no commission on the investments recommended in this ROA, and {{ADVISER_NAME}} has no vested interest in any of them.'),
+  P('Our fees are described under “Our advice fees” in section 7. The buying, selling and investment costs in section 7 are costs of investing and are not paid to us. Wealth 23 Dealer Group Services receives the advice fees as licensee. {{ADVISER_NAME}} is paid a salary by Wealth 23 and does not receive a share of your fees or any payment that depends on this advice. We receive no commission on the investments recommended in this ROA, and {{ADVISER_NAME}} has no vested interest in any of them.'),
+  note('Remuneration wording updated for Andrea Shershoff (salaried, no per-client payments). Compliance to confirm it matches his FSG.'),
   P('As an authorised representative of Wealth 23 Dealer Group Services, {{ADVISER_NAME}} may receive allowable non-monetary benefits such as professional development forums and promotional material. Benefits worth more than $300 are not accepted, and a register is kept of those between $100 and $300. Wealth 23 may receive sponsorship from product providers for training and education; advisers do not receive these amounts.'),
   note('Wording taken from the current SoA template. Compliance to confirm that "no commission" is correct for each platform and product.'),
 ];

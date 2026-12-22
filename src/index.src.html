@@ -31,7 +31,7 @@ button{font:inherit;font-weight:bold;background:var(--red);color:#fff;border:0;b
 </style>
 </head>
 <body>
-<header><img alt="Wealth 23 Dealer Group Services" src="data:image/jpeg;base64,__LOGO__"><div><h1>ROA Generator</h1><p>Rebalance Records of Advice for BT Panorama model clients. Everything runs in your browser; no client data is uploaded anywhere. <span style="opacity:.65">Version __BUILD__</span></p></div></header>
+<header><img alt="Wealth 23 Dealer Group Services" src="data:image/jpeg;base64,__LOGO__"><div><h1>ROA Generator</h1><p>End of Year Rebalance Records of Advice for BT Panorama and DASH model clients. Everything runs in your browser; no client data is uploaded anywhere. <span style="opacity:.65">Version __BUILD__</span></p></div></header>
 <main>
 <section>
   <h2>1. Load your files</h2>
@@ -44,13 +44,16 @@ button{font:inherit;font-weight:bold;background:var(--red);color:#fff;border:0;b
 <section id="settings">
   <details><summary>2. Settings (defaults are set from the PDS and your instructions)</summary>
     <div class="set">
+      <label>Issuing adviser (authorised representative)<input id="advName" type="text"></label>
+      <label>AR number<input id="advAR" type="text"></label>
       <label>ROA date<input id="roaDate" type="date"></label>
       <label>Minimum trade ($)<input id="minTrade" type="number"></label>
-      <label>Brokerage (% of listed trade)<input id="brPct" type="number" step="0.01"></label>
-      <label>Brokerage minimum ($ per trade)<input id="brMin" type="number" step="0.01"></label>
+      <label>BT brokerage (% of listed trade)<input id="brPct" type="number" step="0.01"></label>
+      <label>BT brokerage minimum ($ per trade)<input id="brMin" type="number" step="0.01"></label>
+      <label>DASH brokerage (% of listed trade, confirm from DASH PDS)<input id="dbrPct" type="number" step="0.01"></label>
+      <label>DASH brokerage minimum ($ per trade)<input id="dbrMin" type="number" step="0.01"></label>
       <label>Ongoing advice fee (% incl. GST)<input id="ongPct" type="number" step="0.01"></label>
       <label>Ongoing fee cap ($ a year)<input id="ongCap" type="number"></label>
-      <span id="arBox" style="display:contents"></span>
       <label class="chk"><input type="checkbox" id="notes" checked> Include compliance review notes</label>
       <label class="chk"><input type="checkbox" id="draft" checked> Mark documents as DRAFT</label>
     </div>
@@ -58,9 +61,9 @@ button{font:inherit;font-weight:bold;background:var(--red);color:#fff;border:0;b
 </section>
 <section id="review" hidden>
   <h2>3. Review and choose accounts</h2>
-  <p class="hint">Each client is moved to the recommended model on the Rebalance list tab (any adviser override applies). Their platform portfolio is their risk profile. Check the flags, change a model if needed, untick anyone you want to leave out.</p>
+  <p class="hint">Each client is moved to the recommended model on the Rebalance list tab (any adviser override applies). BT Panorama accounts hold the Tacking Point Equity Income Fund; DASH accounts hold AYLD in its place until Tacking Point is on the DASH menu. Every ROA is issued by the adviser in Settings. Their platform portfolio is their risk profile. Check the flags, change a model if needed, untick anyone you want to leave out.</p>
   <div class="bar"><input type="search" id="q" placeholder="Search name, account, adviser or model"><label class="chk"><input type="checkbox" id="all" checked> Select all</label><span id="count" class="sub"></span></div>
-  <div class="wrap"><table><thead><tr><th></th><th>Client</th><th>Adviser</th><th class="r">Balance</th><th>Model</th><th class="r">Trades</th><th class="r">Est. costs</th><th>SOA date</th><th>Check before issuing</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="wrap"><table><thead><tr><th></th><th>Client</th><th>Platform</th><th class="r">Balance</th><th>Model</th><th class="r">Trades</th><th class="r">Est. costs</th><th>SOA date</th><th>Check before issuing</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
 <section id="gen">
   <h2>4. Create the ROAs</h2>
